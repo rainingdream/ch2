@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><title>주인공 후보</title>
+<style>
+body{margin:0;background:#2a1b26;color:#f4d6dc;font:14px 'Galmuri11',monospace;padding:16px}
+h2{margin:18px 0 6px;font-size:16px}
+canvas{image-rendering:pixelated;display:block}
+.row{display:flex;gap:18px;align-items:flex-end}
+.cap{font-size:12px;opacity:.75;margin-top:4px}
+</style></head><body>
+<div id="out"></div>
+<script type="module">
+import '/src/font.css';
+import { heroFrames } from '/src/heroes.js';
+const names = { keeper: '1. 등불지기', mechanic: '2. 고철 정비공', blade: '3. 백의 검객' };
+const hex = (c) => '#' + c.toString(16).padStart(6, '0');
+function draw(ctx, pb, ox, oy, s) {
+  for (let y = 0; y < pb.h; y++) for (let x = 0; x < pb.w; x++) {
+    const c = pb.get(x, y); if (c === -1) continue;
+    ctx.fillStyle = hex(c); ctx.fillRect(ox + x * s, oy + y * s, s, s);
+  }
+}
+const out = document.getElementById('out');
+for (const k of ['keeper', 'mechanic', 'blade']) {
+  const { idle, walk } = heroFrames(k);
+  const h2 = document.createElement('h2'); h2.textContent = names[k]; out.appendChild(h2);
+  const row = document.createElement('div'); row.className = 'row'; out.appendChild(row);
+  const s = 5, fw = 38 * s, fh = 44 * s;
+  const cv = document.createElement('canvas'); cv.width = fw * 10 + 40; cv.height = fh;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, fh); g.addColorStop(0, '#e7b6c9'); g.addColorStop(1, '#f8ddd6');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, fh);
+  idle.forEach((f, i) => draw(ctx, f, i * fw, fh - f.h * s, s));
+  ctx.fillStyle = '#2a1b26'; ctx.fillRect(fw * 4 + 14, 0, 12, fh);
+  walk.forEach((f, i) => draw(ctx, f, fw * 4 + 40 + i * fw, fh - f.h * s, s));
+  row.appendChild(cv);
+  // 실제 게임 크기(2배)로 본 모습
+  const sm = document.createElement('canvas'); sm.width = 90; sm.height = fh;
+  const c2 = sm.getContext('2d'); c2.fillStyle = g; c2.fillRect(0, 0, 90, fh);
+  c2.fillStyle = '#5d7f5c'; c2.fillRect(0, fh - 20, 90, 20);
+  draw(c2, idle[0], 8, fh - 20 - idle[0].h * 2 + 2, 2);
+  const wrap = document.createElement('div'); wrap.appendChild(sm);
+  const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = '게임 속 크기'; wrap.appendChild(cap);
+  row.appendChild(wrap);
+}
+const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = '왼쪽 4장: 대기 모션 / 오른쪽 6장: 걷기'; out.appendChild(cap);
+</script></body></html>
