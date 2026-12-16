@@ -115,6 +115,7 @@ export default class GameAudio {
   toggleMute() {
     if (!this.started) return this.muted;
     this.muted = !this.muted;
+    if (!this.muted && this.ctx.state !== 'running') this.ctx.resume();
     const t = this.ctx.currentTime;
     this.master.gain.cancelScheduledValues(t);
     this.master.gain.setTargetAtTime(this.muted ? 0 : 2.2, t, 0.05);

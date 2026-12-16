@@ -21,15 +21,8 @@ export default class VillageScene extends Phaser.Scene {
 
   create() {
     this.rng = new Phaser.Math.RandomDataGenerator(['ch2-village']);
-    // 브라우저 정책상 첫 입력이 있어야 소리가 난다
+    // 소리 켜기/끄기는 main.js에서 브라우저 입력 이벤트로 직접 처리
     this.audio = window.__audio || (window.__audio = new GameAudio());
-    const startAudio = () => {
-      if (this.audio.started) return;
-      this.audio.start();
-      document.getElementById('sound').textContent = '소리 켜짐 (M)';
-    };
-    this.input.keyboard.on('keydown', startAudio);
-    this.input.on('pointerdown', startAudio);
     buildCharacters(this);
     makeParticleTextures(this);
     this.physics.world.setBounds(0, 0, WORLD_W, H);
@@ -449,12 +442,7 @@ export default class VillageScene extends Phaser.Scene {
   }
 
   setupInput() {
-    this.keys = this.input.keyboard.addKeys('A,D,W,LEFT,RIGHT,UP,SPACE,SHIFT,E,M');
-    this.keys.M.on('down', () => {
-      this.audio.start();
-      const muted = this.audio.toggleMute();
-      document.getElementById('sound').textContent = muted ? '소리 꺼짐 (M)' : '소리 켜짐 (M)';
-    });
+    this.keys = this.input.keyboard.addKeys('A,D,W,LEFT,RIGHT,UP,SPACE,SHIFT,E');
   }
 
   setupUI() {
@@ -512,7 +500,8 @@ export default class VillageScene extends Phaser.Scene {
     const run = k.SHIFT.isDown;
     const onGround = b.blocked.down || b.touching.down;
     const JD = Phaser.Input.Keyboard.JustDown;
-    const jump = JD(k.SPACE) || JD(k.W) || JD(k.UP);
+    const jumps = [JD(k.SPACE), JD(k.W), JD(k.UP)];
+    const jump = jumps.some(Boolean);
 
     b.setVelocityX(dir * (run ? 105 : 60));
     if (jump && onGround) { b.setVelocityY(-215); this.audio.jump(); }
@@ -588,6 +577,7 @@ export default class VillageScene extends Phaser.Scene {
     if (Math.abs(px - this.granny.x) < 30) target = 'granny';
     else if (Math.abs(px - this.cat.x) < 22) target = 'cat';
 
+    const pressE = Phaser.Input.Keyboard.JustDown(this.keys.E);
     const prompt = this.ui.prompt;
     if (target && !this.bubbleTarget) {
       const obj = target === 'granny' ? this.granny : this.cat;
@@ -596,12 +586,13 @@ export default class VillageScene extends Phaser.Scene {
       prompt.style.left = `${sx}px`; prompt.style.top = `${sy}px`;
     } else prompt.style.display = 'none';
 
-    if (target && Phaser.Input.Keyboard.JustDown(this.keys.E)) {
+    if (target && pressE) {
       if (target === 'granny') {
         this.say(this.granny, GRANNY_LINES[this.grannyState.line % GRANNY_LINES.length], 2.2, 300);
         this.grannyState.line++;
       } else {
         this.cat.play('cat-happy');
+        this.cat.off('animationcomplete');
         this.cat.once('animationcomplete', () => this.cat.play('cat-idle'));
         this.say(this.cat, '냐아~', 1.2, 0);
         this.audio.meow();

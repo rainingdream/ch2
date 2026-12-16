@@ -259,7 +259,7 @@ export function buildCharacters(scene) {
   A.create({ key: 'hero-idle', frames: seq('hero', [[0, 450], [1, 450], [0, 450], [1, 450], [0, 300], [2, 120], [0, 400], [1, 450]]), repeat: -1 });
   A.create({ key: 'hero-walk', frames: seq('hero', [[3, 0], [4, 0], [5, 0], [6, 0]]), frameRate: 8, repeat: -1 });
   A.create({ key: 'hero-run', frames: seq('hero', [[3, 0], [4, 0], [5, 0], [6, 0]]), frameRate: 13, repeat: -1 });
-  A.create({ key: 'hero-jump', frames: seq('hero', [[7, 0]]), frameRate: 1 });
+  A.create({ key: 'hero-jump', frames: seq('hero', [[7, 0]]), frameRate: 1, repeat: -1 });
   A.create({ key: 'hero-stretch', frames: seq('hero', [[8, 600], [9, 500], [8, 500], [9, 400], [2, 200]]) });
   A.create({ key: 'hero-sit', frames: seq('hero', [[10, 650], [11, 650], [10, 650], [11, 650], [12, 150]]), repeat: -1 });
 
@@ -269,7 +269,7 @@ export function buildCharacters(scene) {
   A.create({ key: 'cat-idle', frames: seq('cat', [[0, 350], [1, 350], [2, 350], [1, 350], [0, 500], [4, 150], [0, 600], [5, 200], [0, 400], [1, 350], [2, 350], [1, 350]]), repeat: -1 });
   A.create({ key: 'cat-happy', frames: seq('cat', [[6, 1400]]) });
 
-  A.create({ key: 'chick-stand', frames: seq('chicken', [[0, 0]]), frameRate: 1 });
+  A.create({ key: 'chick-stand', frames: seq('chicken', [[0, 0]]), frameRate: 1, repeat: -1 });
   A.create({ key: 'chick-peck', frames: seq('chicken', [[0, 0], [1, 0], [2, 0], [1, 0], [2, 0], [1, 0], [0, 0]]), frameRate: 10 });
   A.create({ key: 'chick-walk', frames: seq('chicken', [[3, 0], [4, 0]]), frameRate: 8, repeat: -1 });
 
