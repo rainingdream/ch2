@@ -3,14 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ch2 - Neon Rooftop</title>
+    <title>ch2 - 노을 언덕 마을</title>
     <style>
-      html, body { margin: 0; height: 100%; background: #05060f; overflow: hidden; }
+      html, body { margin: 0; height: 100%; background: #2a1b26; overflow: hidden; }
       #game { width: 100%; height: 100%; }
+      #game canvas { image-rendering: pixelated; }
+      .pixel-ui {
+        position: fixed; display: none; pointer-events: none; z-index: 10;
+        font-family: 'Galmuri11', monospace; color: #3b2433;
+        background: #fff7f0; border: 3px solid #3b2433;
+        box-shadow: 3px 3px 0 rgba(59, 36, 51, 0.35);
+        transform: translate(-50%, -100%); white-space: nowrap;
+      }
+      #bubble { padding: 6px 10px; font-size: 15px; }
+      #prompt { padding: 1px 6px; font-size: 13px; font-family: 'Galmuri11', monospace; font-weight: bold; }
+      #hint {
+        position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%);
+        font-family: 'Galmuri11', monospace; font-size: 13px; color: #f4d6dc;
+        text-shadow: 2px 2px 0 #3b2433; pointer-events: none; white-space: nowrap;
+      }
     </style>
   </head>
   <body>
     <div id="game"></div>
+    <div id="bubble" class="pixel-ui"></div>
+    <div id="prompt" class="pixel-ui">E</div>
+    <div id="hint">A/D 이동 · Shift 달리기 · Space 점프 · E 말 걸기 · 가만히 있으면 대기 모션</div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
