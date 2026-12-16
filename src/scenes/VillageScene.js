@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { buildCharacters } from '../sprites.js';
+import GameAudio from '../audio.js';
 
 // 노을 지는 언덕 마을 — 16px 격자, 320x144 저해상도 도트 장면
 export const W = 320;
@@ -20,6 +21,15 @@ export default class VillageScene extends Phaser.Scene {
 
   create() {
     this.rng = new Phaser.Math.RandomDataGenerator(['ch2-village']);
+    // 브라우저 정책상 첫 입력이 있어야 소리가 난다
+    this.audio = window.__audio || (window.__audio = new GameAudio());
+    const startAudio = () => {
+      if (this.audio.started) return;
+      this.audio.start();
+      document.getElementById('sound').textContent = '소리 켜짐 (M)';
+    };
+    this.input.keyboard.on('keydown', startAudio);
+    this.input.on('pointerdown', startAudio);
     buildCharacters(this);
     makeParticleTextures(this);
     this.physics.world.setBounds(0, 0, WORLD_W, H);
@@ -365,6 +375,11 @@ export default class VillageScene extends Phaser.Scene {
   spawnCritters() {
     this.granny = this.add.sprite(452, GROUND + 1, 'granny').setOrigin(0.5, 1).setDepth(5);
     this.granny.play('granny-sweep');
+    this.granny.on('animationupdate', (anim, frame) => {
+      if (anim.key === 'granny-sweep' && (frame.textureFrame == 0 || frame.textureFrame == 2)) {
+        this.audio.swish(1 - Math.abs(this.player.x - this.granny.x) / 170);
+      }
+    });
     this.grannyState = { mode: 'sweep', timer: 5, line: 0 };
 
     this.cat = this.add.sprite(257, GROUND - 23, 'cat').setOrigin(0.5, 1).setDepth(5);
@@ -395,6 +410,11 @@ export default class VillageScene extends Phaser.Scene {
     this.physics.add.collider(this.player, this.ground);
     this.physics.add.collider(this.player, this.platforms);
     this.player.play('hero-idle');
+    this.player.on('animationupdate', (anim, frame) => {
+      if ((anim.key === 'hero-walk' || anim.key === 'hero-run') && (frame.textureFrame == 3 || frame.textureFrame == 5)) {
+        this.audio.footstep(anim.key === 'hero-run');
+      }
+    });
     this.idleTime = 0;
     this.stretched = false;
     this.wasAir = false;
@@ -429,7 +449,12 @@ export default class VillageScene extends Phaser.Scene {
   }
 
   setupInput() {
-    this.keys = this.input.keyboard.addKeys('A,D,W,LEFT,RIGHT,UP,SPACE,SHIFT,E');
+    this.keys = this.input.keyboard.addKeys('A,D,W,LEFT,RIGHT,UP,SPACE,SHIFT,E,M');
+    this.keys.M.on('down', () => {
+      this.audio.start();
+      const muted = this.audio.toggleMute();
+      document.getElementById('sound').textContent = muted ? '소리 꺼짐 (M)' : '소리 켜짐 (M)';
+    });
   }
 
   setupUI() {
@@ -449,11 +474,13 @@ export default class VillageScene extends Phaser.Scene {
     return [rect.left + (wx - view.x) * z, rect.top + (wy - view.y) * z];
   }
 
-  say(target, text, seconds) {
-    this.ui.bubble.textContent = text;
+  // 한 글자씩 찍히는 대사 + 타자음 (pitch 0이면 소리 없음)
+  say(target, text, seconds, pitch) {
+    this.ui.bubble.textContent = '';
     this.ui.bubble.style.display = 'block';
     this.bubbleTarget = target;
     this.bubbleTimer = seconds;
+    this.typing = { text, i: 0, acc: 0, pitch };
   }
 
   scheduleBirds() {
@@ -461,6 +488,7 @@ export default class VillageScene extends Phaser.Scene {
       const n = this.rng.between(3, 5);
       const baseY = this.rng.between(18, 40);
       const cam = this.cameras.main;
+      [0, 900, 2200, 3600].forEach((ms) => this.time.delayedCall(ms, () => this.audio.chirp(0.8)));
       for (let i = 0; i < n; i++) {
         const b = this.add.sprite(cam.scrollX * 0.5 + W + 10 + i * 9, baseY + (i % 2) * 5 + i * 2, 'bird')
           .setScrollFactor(0.5, 0).setDepth(-60);
@@ -487,10 +515,10 @@ export default class VillageScene extends Phaser.Scene {
     const jump = JD(k.SPACE) || JD(k.W) || JD(k.UP);
 
     b.setVelocityX(dir * (run ? 105 : 60));
-    if (jump && onGround) b.setVelocityY(-215);
+    if (jump && onGround) { b.setVelocityY(-215); this.audio.jump(); }
     if (dir) this.player.setFlipX(dir < 0);
 
-    if (this.wasAir && onGround) this.dust.explode(6, this.player.x, this.player.body.bottom);
+    if (this.wasAir && onGround) { this.dust.explode(6, this.player.x, this.player.body.bottom); this.audio.land(); }
     this.wasAir = !onGround;
     if (run && dir && onGround && Math.random() < 0.15) this.dust.explode(1, this.player.x - dir * 4, this.player.body.bottom);
 
@@ -532,6 +560,7 @@ export default class VillageScene extends Phaser.Scene {
       const dist = this.player.x - s.x;
       if (Math.abs(dist) < 18 && Math.abs(this.player.body.velocity.x) > 80 && c.mode !== 'flee') {
         c.mode = 'flee'; c.dir = dist > 0 ? -1 : 1; c.timer = 0.8; s.play('chick-walk'); s.anims.timeScale = 2;
+        this.audio.cluck(true);
       }
       c.timer -= dt;
       if (c.mode === 'walk' || c.mode === 'flee') {
@@ -544,7 +573,10 @@ export default class VillageScene extends Phaser.Scene {
         s.anims.timeScale = 1;
         const r = this.rng.frac();
         if (r < 0.4) { c.mode = 'walk'; c.dir = this.rng.pick([-1, 1]); c.timer = this.rng.realInRange(0.8, 2); s.play('chick-walk'); }
-        else if (r < 0.8) { c.mode = 'peck'; c.timer = 1.2; s.play('chick-peck'); }
+        else if (r < 0.8) {
+          c.mode = 'peck'; c.timer = 1.2; s.play('chick-peck');
+          if (this.rng.frac() < 0.35 && Math.abs(this.player.x - s.x) < 200) this.audio.cluck(false);
+        }
         else { c.mode = 'stand'; c.timer = this.rng.realInRange(0.6, 1.5); s.play('chick-stand'); }
       }
     }
@@ -566,19 +598,29 @@ export default class VillageScene extends Phaser.Scene {
 
     if (target && Phaser.Input.Keyboard.JustDown(this.keys.E)) {
       if (target === 'granny') {
-        this.say(this.granny, GRANNY_LINES[this.grannyState.line % GRANNY_LINES.length], 3);
+        this.say(this.granny, GRANNY_LINES[this.grannyState.line % GRANNY_LINES.length], 2.2, 300);
         this.grannyState.line++;
       } else {
         this.cat.play('cat-happy');
         this.cat.once('animationcomplete', () => this.cat.play('cat-idle'));
-        this.say(this.cat, '냐아~', 1.4);
+        this.say(this.cat, '냐아~', 1.2, 0);
+        this.audio.meow();
       }
     }
   }
 
   updateBubble(dt) {
     if (!this.bubbleTarget) return;
-    this.bubbleTimer -= dt;
+    const ty = this.typing;
+    if (ty && ty.i < ty.text.length) {
+      ty.acc += dt;
+      while (ty.acc > 0.045 && ty.i < ty.text.length) {
+        ty.acc -= 0.045;
+        const ch = ty.text[ty.i++];
+        if (ty.pitch && ch !== ' ' && ty.i % 2) this.audio.blip(ty.pitch);
+      }
+      this.ui.bubble.textContent = ty.text.slice(0, ty.i);
+    } else this.bubbleTimer -= dt;
     const o = this.bubbleTarget;
     const [sx, sy] = this.toScreen(o.x, o.y - o.height - 4);
     this.ui.bubble.style.left = `${sx}px`;

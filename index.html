@@ -22,13 +22,18 @@
         font-family: 'Galmuri11', monospace; font-size: 13px; color: #f4d6dc;
         text-shadow: 2px 2px 0 #3b2433; pointer-events: none; white-space: nowrap;
       }
+      #sound {
+        position: fixed; right: 12px; top: 10px; font-family: 'Galmuri11', monospace; font-size: 12px;
+        color: #f4d6dc; text-shadow: 2px 2px 0 #3b2433; pointer-events: none;
+      }
     </style>
   </head>
   <body>
     <div id="game"></div>
     <div id="bubble" class="pixel-ui"></div>
     <div id="prompt" class="pixel-ui">E</div>
-    <div id="hint">A/D 이동 · Shift 달리기 · Space 점프 · E 말 걸기 · 가만히 있으면 대기 모션</div>
+    <div id="hint">A/D 이동 · Shift 달리기 · Space 점프 · E 말 걸기 · M 소리</div>
+    <div id="sound">아무 키나 누르면 소리가 나와</div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
