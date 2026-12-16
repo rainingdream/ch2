@@ -1,0 +1,304 @@
+{
+ "name": "lantern-keeper",
+ "width": 32,
+ "height": 32,
+ "origin": [
+  0.5,
+  1
+ ],
+ "legend": {
+  "K": "#141020",
+  "D": "#1f1a33",
+  "t": "#1b2f3f",
+  "T": "#24485a",
+  "C": "#2f6670",
+  "L": "#4a8f88",
+  "R": "#7fc0a8",
+  "y": "#ffc46a",
+  "Y": "#fff0c0",
+  "o": "#f08a4a",
+  "c": "#e9d6b8",
+  "s": "#b89a86"
+ },
+ "base": [
+  "................................",
+  "................................",
+  "...............TCC.......DD.....",
+  ".............TTCCCL......D.D....",
+  "...........tTTCCCCLLR....DDDD...",
+  ".........ttTTCCCCCCLLR...DoYo...",
+  ".......ttTTTCCCCCKKKLR...DyYo...",
+  "......ttTTTTCCCCKKKKKR...Dyyo...",
+  "......ttTTTTCCCCKyKyKR...Doyo...",
+  ".......ttTTTCCCCKKKKKR...DDDD...",
+  "........ttTTTCCCCKKKL....D.o....",
+  "......ccccccccccccccc....D......",
+  "...scc...tsssssssssss....D......",
+  ".ss......ttTTCCCCCCLLLR..D......",
+  ".........ttTTTCCCCCCLLLR.D......",
+  "........ttTTTCCCCCCCTLLLcD......",
+  "........ttTTTCCCCCCCTLLRcD......",
+  ".......ttTTTCCCCCCCCTCLR.D......",
+  ".......ttTTTCCCCCCCCTCLR.D......",
+  "......ttTTTTCCCCCCCCTCLR.D......",
+  "......ttTTTTCCCCCCCCTCLR.D......",
+  ".....ttTTTTTCCCCCCCCTCCLRD......",
+  ".....ttTTTTTCCCCCCCCTCCLRD......",
+  ".....tTTTTTTCCCCCCCTTCLLRD......",
+  ".....t.TTT.TCCC.CCT.CLL.RD......",
+  ".......T...T.KK.CDD.L....D......",
+  ".............KK..DD......D......",
+  ".............KK..DD......D......",
+  ".............KK..DD......D......",
+  "............KKK..KKK.....D......",
+  "............KKK..KKK.....D......",
+  "................................"
+ ],
+ "parts": {
+  "tail1": [
+   "....ccccc",
+   ".scc.....",
+   "........."
+  ],
+  "tail2": [
+   "......ccc",
+   "..scc....",
+   "ss......."
+  ],
+  "contactA": [
+   "....KK...DD....",
+   "...KK.....DD...",
+   "..KK.......DD..",
+   ".KKK.......KKK.",
+   ".KKK.......KKK."
+  ],
+  "passA": [
+   ".....K.DD......",
+   "....KK.DD......",
+   "...KKK.DD......",
+   ".......KKK.....",
+   ".......KKK....."
+  ],
+  "contactB": [
+   "....DD...KK....",
+   "...DD.....KK...",
+   "..DD.......KK..",
+   ".KKK.......KKK.",
+   ".KKK.......KKK."
+  ],
+  "passB": [
+   "......KK.D.....",
+   "......KK.DD....",
+   "......KK..KKK..",
+   "......KKK......",
+   "......KKK......"
+  ]
+ },
+ "frames": {
+  "idle0": [],
+  "idle1": [
+   {
+    "paste": "tail1",
+    "at": [
+     0,
+     11
+    ]
+   },
+   {
+    "shift": [
+     26,
+     4,
+     3,
+     7
+    ],
+    "by": [
+     1,
+     0
+    ]
+   }
+  ],
+  "idle2": [
+   {
+    "paste": "tail2",
+    "at": [
+     0,
+     11
+    ]
+   },
+   {
+    "shift": [
+     0,
+     2,
+     32,
+     23
+    ],
+    "by": [
+     0,
+     1
+    ]
+   }
+  ],
+  "idle3": [
+   {
+    "shift": [
+     0,
+     2,
+     32,
+     23
+    ],
+    "by": [
+     0,
+     1
+    ]
+   },
+   {
+    "set": [
+     [
+      17,
+      9,
+      "K"
+     ],
+     [
+      19,
+      9,
+      "K"
+     ]
+    ]
+   }
+  ],
+  "walk0": [
+   {
+    "paste": "tail1",
+    "at": [
+     0,
+     11
+    ]
+   },
+   {
+    "paste": "contactA",
+    "at": [
+     9,
+     26
+    ]
+   }
+  ],
+  "walk1": [
+   {
+    "paste": "tail2",
+    "at": [
+     0,
+     11
+    ]
+   },
+   {
+    "shift": [
+     26,
+     4,
+     3,
+     7
+    ],
+    "by": [
+     1,
+     0
+    ]
+   },
+   {
+    "shift": [
+     0,
+     2,
+     32,
+     23
+    ],
+    "by": [
+     0,
+     1
+    ]
+   },
+   {
+    "paste": "passA",
+    "at": [
+     9,
+     26
+    ]
+   }
+  ],
+  "walk2": [
+   {
+    "paste": "tail1",
+    "at": [
+     0,
+     11
+    ]
+   },
+   {
+    "paste": "contactB",
+    "at": [
+     9,
+     26
+    ]
+   }
+  ],
+  "walk3": [
+   {
+    "paste": "tail2",
+    "at": [
+     0,
+     11
+    ]
+   },
+   {
+    "shift": [
+     26,
+     4,
+     3,
+     7
+    ],
+    "by": [
+     1,
+     0
+    ]
+   },
+   {
+    "shift": [
+     0,
+     2,
+     32,
+     23
+    ],
+    "by": [
+     0,
+     1
+    ]
+   },
+   {
+    "paste": "passB",
+    "at": [
+     9,
+     26
+    ]
+   }
+  ]
+ },
+ "anims": {
+  "idle": {
+   "frames": [
+    "idle0",
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle2",
+    "idle1"
+   ],
+   "frameRate": 4
+  },
+  "walk": {
+   "frames": [
+    "walk0",
+    "walk1",
+    "walk2",
+    "walk3"
+   ],
+   "frameRate": 8
+  }
+ }
+}
