@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import 'galmuri/dist/galmuri.css';
+import './font.css';
 import { paintScene } from './paint.js';
 import { buildCharacters } from './sprites.js';
 
@@ -19,7 +19,7 @@ class StyleLab extends Phaser.Scene {
 
   create() {
     buildCharacters(this);
-    const { S, layers } = paintScene(this.styleKey, W, H, GROUND);
+    const { S, layers } = paintScene(this.styleKey, { W, H, ground: GROUND });
     document.getElementById('label').textContent = `${S.name}   (1/2/3 키로 전환)`;
 
     const order = ['sky', 'clouds', 'far', 'near', 'hills', 'hills2', 'props', 'glow', 'ground'];

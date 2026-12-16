@@ -69,7 +69,7 @@ const RAW_STYLES = {
     name: 'A. 분홍 노을 수채화',
     sky: ['#c88db2', '#d39abb', '#dea8c3', '#e7b6c9', '#eec4cd', '#f4d1d1', '#f8ddd6'],
     cloud: ['#b588ab', '#c799b9', '#d8acc5', '#e8c0cf', '#f4d6db', '#fcece8'],
-    light: [0.8, -0.6], sun: { x: 520, y: 150, r: 13, core: '#fff6ec', glow: '#fae2dc' },
+    light: [0.8, -0.6], sun: { x: 520, y: 108, r: 13, core: '#fff6ec', glow: '#fae2dc' },
     mtFar: ['#b597c3', '#c0a3c9', '#cbb0cf', '#d6bdd5'],
     mtNear: ['#8f71a3', '#9d80ae', '#ad90b9', '#bea2c4'],
     hillFar: ['#8a7798', '#9887a4', '#a898b1', '#b9a9be'],
@@ -87,7 +87,7 @@ const RAW_STYLES = {
     name: 'B. 황금빛 늦은 오후',
     sky: ['#d98d5c', '#e39d66', '#ebad72', '#f0bd81', '#f4cb93', '#f7d8a6', '#f9e3ba'],
     cloud: ['#c27f5a', '#d6956a', '#e6ab7c', '#f1c191', '#f8d8ae', '#fff0d4'],
-    light: [0.9, -0.4], sun: { x: 540, y: 170, r: 15, core: '#fffbe8', glow: '#fde9bf' },
+    light: [0.9, -0.4], sun: { x: 540, y: 118, r: 15, core: '#fffbe8', glow: '#fde9bf' },
     mtFar: ['#b98a79', '#c69886', '#d2a794', '#ddb7a3'],
     mtNear: ['#8b6a63', '#9a786e', '#ab887a', '#bd9988'],
     hillFar: ['#8e8768', '#9d9573', '#ada480', '#bdb48e'],
@@ -191,8 +191,16 @@ function drawSky(L, S) {
 }
 
 function drawClouds(L, S) {
-  const clouds = [[90, 70, 80, 26, 11], [300, 46, 110, 30, 23], [470, 92, 70, 20, 37], [600, 54, 60, 18, 51], [210, 120, 55, 14, 63]];
-  clouds.forEach(([cx, cy, rx, ry, seed]) => blob(L, S, S.cloud, cx, cy, rx, ry, seed));
+  // 레이어 폭 전체에 구름을 흩뿌린다
+  let x = 70; let i = 0;
+  while (x < L.w - 40) {
+    const rx = 50 + Math.floor(hash(i, 1, 77) * 60);
+    const ry = 14 + Math.floor(hash(i, 2, 77) * 16);
+    const cy = 40 + Math.floor(hash(i, 3, 77) * 80);
+    blob(L, S, S.cloud, x, cy, rx, ry, 11 + i * 12);
+    x += rx * 2 + 20 + Math.floor(hash(i, 4, 77) * 60);
+    i++;
+  }
 }
 
 function drawRange(L, S, ramp, base, amp, freq, seed, lightK = 0.12) {
@@ -374,30 +382,36 @@ function drawRays(L, S, ground) {
   }
 }
 
-// 한 장면을 레이어별 캔버스로 그린다 (패럴랙스에 쓰도록 분리)
-export function paintScene(styleKey, W, H, ground) {
+// 기본 배치 (640폭 한 화면)
+export const DEFAULT_PROPS = [
+  ['fence', 20, 230], ['bush', 60, 22, 501], ['bush', 250, 16, 511], ['house', 290],
+  ['tree', 515, 601], ['bush', 590, 20, 521], ['fence', 560, 640],
+];
+
+// 패럴랙스 비율 (0이면 화면에 고정)
+export const PARALLAX = { sky: 0, rays: 0, clouds: 0.2, far: 0.12, near: 0.25, hills: 0.45, hills2: 0.7 };
+
+// 한 장면을 레이어별 캔버스로 그린다. worldW가 화면보다 넓으면 먼 레이어는 패럴랙스 비율만큼만 넓게 그린다.
+export function paintScene(styleKey, { W, H, ground, worldW = W, props = DEFAULT_PROPS }) {
   const S = STYLES[styleKey];
-  const mk = () => new Layer(W, H);
-  const sky = mk(); drawSky(sky, S);
-  const clouds = mk(); drawClouds(clouds, S);
-  const far = mk(); drawRange(far, S, S.mtFar, 200, 110, 0.006, 101, 0.08);
-  const near = mk(); drawRange(near, S, S.mtNear, 222, 80, 0.009, 203, 0.12);
-  const hills = mk();
-  drawHills(hills, S, S.hillFar, 222, 18, 301, 22);
-  const hills2 = mk();
-  drawHills(hills2, S, S.hillNear, 238, 12, 401, 26);
-  const glow = S.glow ? mk() : null;
-  const props = mk();
-  drawFence(props, S, 20, 230, ground);
-  drawBush(props, S, 60, ground, 22, 501);
-  drawBush(props, S, 250, ground, 16, 511);
-  drawHouse(props, S, 290, ground, glow);
-  drawTree(props, S, 515, ground, 601);
-  drawBush(props, S, 590, ground, 20, 521);
-  drawFence(props, S, 560, 640, ground);
-  const groundL = mk(); drawGround(groundL, S, ground);
-  const front = mk(); drawFrontGrass(front, S, ground);
-  const rays = S.rays ? mk() : null;
+  const widthFor = (sf) => Math.ceil(W + (worldW - W) * sf) + 8;
+  const sky = new Layer(W, H); drawSky(sky, S);
+  const clouds = new Layer(widthFor(PARALLAX.clouds) + 200, H); drawClouds(clouds, S);
+  const far = new Layer(widthFor(PARALLAX.far), H); drawRange(far, S, S.mtFar, 200, 110, 0.006, 101, 0.08);
+  const near = new Layer(widthFor(PARALLAX.near), H); drawRange(near, S, S.mtNear, 222, 80, 0.009, 203, 0.12);
+  const hills = new Layer(widthFor(PARALLAX.hills), H); drawHills(hills, S, S.hillFar, 222, 18, 301, 22);
+  const hills2 = new Layer(widthFor(PARALLAX.hills2), H); drawHills(hills2, S, S.hillNear, 238, 12, 401, 26);
+  const glow = S.glow ? new Layer(worldW, H) : null;
+  const propsL = new Layer(worldW, H);
+  props.forEach(([kind, a, b, c]) => {
+    if (kind === 'fence') drawFence(propsL, S, a, b, ground);
+    else if (kind === 'bush') drawBush(propsL, S, a, ground, b, c);
+    else if (kind === 'house') drawHouse(propsL, S, a, ground, glow);
+    else if (kind === 'tree') drawTree(propsL, S, a, ground, b);
+  });
+  const groundL = new Layer(worldW, H); drawGround(groundL, S, ground);
+  const front = new Layer(worldW, H); drawFrontGrass(front, S, ground);
+  const rays = S.rays ? new Layer(W, H) : null;
   if (rays) drawRays(rays, S, ground - 2);
-  return { S, layers: { sky, clouds, far, near, hills, hills2, props, glow, ground: groundL, front, rays } };
+  return { S, layers: { sky, clouds, far, near, hills, hills2, props: propsL, glow, ground: groundL, front, rays } };
 }

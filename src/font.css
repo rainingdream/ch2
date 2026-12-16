@@ -1,0 +1,6 @@
+/* 갈무리11 픽셀 폰트 (본문용 한 벌만) */
+@font-face {
+  font-family: 'Galmuri11';
+  src: url('../node_modules/galmuri/dist/Galmuri11.woff2') format('woff2');
+  font-display: swap;
+}

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import 'galmuri/dist/galmuri.css';
+import './font.css';
 import VillageScene, { W, H } from './scenes/VillageScene.js';
 import GameAudio from './audio.js';
 

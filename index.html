@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ch2 - 노을 언덕 마을</title>
+    <title>노을 언덕 마을</title>
+    <meta name="claude:search" content="노을 지는 언덕 마을을 걸어 다니는 도트 그래픽 2D 게임. 키보드로 여행자를 움직여 할머니와 고양이에게 말을 걸고, 오르골 브금과 효과음이 나온다. 분홍 노을, 황금빛 오후, 푸른 황혼 세 가지 화풍으로 바꿔 볼 수 있다. 픽셀 아트 횡스크롤 게임." />
     <style>
       html, body { margin: 0; height: 100%; background: #2a1b26; overflow: hidden; }
       #game { width: 100%; height: 100%; }
@@ -22,6 +23,10 @@
         font-family: 'Galmuri11', monospace; font-size: 13px; color: #f4d6dc;
         text-shadow: 2px 2px 0 #3b2433; pointer-events: none; white-space: nowrap;
       }
+      #style {
+        position: fixed; left: 12px; top: 10px; font-family: 'Galmuri11', monospace; font-size: 12px;
+        color: #f4d6dc; text-shadow: 2px 2px 0 #3b2433; pointer-events: none;
+      }
       #sound {
         position: fixed; right: 12px; top: 10px; font-family: 'Galmuri11', monospace; font-size: 12px;
         color: #f4d6dc; text-shadow: 2px 2px 0 #3b2433; pointer-events: none;
@@ -32,7 +37,8 @@
     <div id="game"></div>
     <div id="bubble" class="pixel-ui"></div>
     <div id="prompt" class="pixel-ui">E</div>
-    <div id="hint">A/D 이동 · Shift 달리기 · Space 점프 · E 말 걸기 · M 소리</div>
+    <div id="hint">A/D 이동 · Shift 달리기 · Space 점프 · E 말 걸기 · M 소리 · 1/2/3 화풍</div>
+    <div id="style"></div>
     <div id="sound">아무 키나 누르면 소리가 나와</div>
     <script type="module" src="/src/main.js"></script>
   </body>
